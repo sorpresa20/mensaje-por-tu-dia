@@ -1,0 +1,287 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para ti cumpleañero</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(180deg, rgb(39, 33, 33), #793030);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+      color: #fcfcfc;
+      transition: background-color 0.5s ease;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    .emoji-boton {
+      font-size: 3.5rem;
+      cursor: pointer;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.8s ease;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    .active {
+      display: block;
+    }
+
+    .card {
+      background: repeating-linear-gradient(
+        white,
+        white 28px,
+        #e3e3e3 29px
+      );
+      border-radius: 0;
+      padding: 40px 60px;
+      border: 2px solid #e5e5e5;
+      width: 95%;
+      max-width: 900px;
+      text-align: left;
+      margin: 0 auto;
+      box-sizing: border-box;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      animation: fadeIn 1s ease;
+    }
+
+    .card h3 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2em;
+      text-align: left;
+      margin-bottom: 20px;
+      margin-left: 10px;
+      color: #ad0a0a;
+    }
+
+    .card p {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.3em;
+      line-height: 1.6;
+      text-align: justify;
+      color: #444;
+      margin: 10px 0;
+    }
+
+    .return-btn {
+      margin-top: 25px;
+      padding: 10px 20px;
+      font-size: 1em;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+      background-color: #ad0a0a;
+      color: white;
+    }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.95);}
+      to {opacity: 1; transform: scale(1);}
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="screen active" id="screen1">
+    <h2>Holaa señor, le llegó un mensaje</h2>
+    <span class="emoji-boton" onclick="nextScreen(2)">🐱</span>
+  </div>
+
+  <div class="screen" id="screen2">
+    <h2>Al parecer cumple años hoy</h2>
+    <span class="emoji-boton" onclick="nextScreen(3)">🙀</span>
+  </div>
+
+  <div class="screen" id="screen3">
+    <h2>Por eso se le preparó un pequeño detalle</h2>
+    <span class="emoji-boton" onclick="nextScreen(4)">🐱</span>
+  </div>
+
+  <div class="screen" id="screen4">
+    <h2>Ahora sí, reciba su mensaje</h2>
+    <span class="emoji-boton" onclick="nextScreen(5)">😼</span>
+  </div>
+
+  <div class="screen" id="screen5">
+    <div class="card">
+      <h3>Feliz cumpleaños Adan!!! 🎉</h3>
+      <p>Deseo que pases un buen cumpleaños muchacho, espero que hoy sea un dia memorable y agradable para ti.</p>
+      <p>Disfruta, rie y se feliz🥳</p>
+      <p>Que tengas un increíble dia jovencito!</p>
+      <p>Psdt: 2 cosas: Espero haya quedado bien mi intento de programación, y Shiro te desea felices 20.</p>
+      <p>De 🐧</p>
+    </div>
+
+    <div style="text-align: center;">  
+      <button class="return-btn" onclick="nextScreen(1)">🔙 Haz click para volverlo a ver</button>
+    </div>
+  </div>
+
+  <canvas id="fireworksCanvas"></canvas>
+
+  <script>
+    function nextScreen(num) {
+      const current = document.querySelector(".screen.active");
+      if (current) current.classList.remove("active");
+      document.getElementById("screen" + num).classList.add("active");
+    }
+
+    /* 🎆 FUEGOS ARTIFICIALES SOLO EN LOS BORDES 🎆 */
+    const canvasFW = document.getElementById("fireworksCanvas");
+    const ctx = canvasFW.getContext("2d");
+
+    function resizeCanvasFW() {
+      canvasFW.width = window.innerWidth;
+      canvasFW.height = window.innerHeight;
+    }
+    resizeCanvasFW();
+    window.onresize = resizeCanvasFW;
+
+    let fireworks = [];
+
+    const COLORS = [
+      "#ff0000", "#ff7300", "#fffb00", "#48ff00", "#00ffd5", 
+      "#002bff", "#7a00ff", "#ff00c8", "#ff006f", "#ffffff"
+    ];
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    class Firework {
+      constructor() {
+
+        /* 🔥 SOLO BORDES: IZQUIERDA O DERECHA */
+        const side = Math.random() < 0.5 ? "left" : "right";
+
+        if (side === "left") {
+          this.x = random(20, 120); 
+        } else {
+          this.x = random(canvasFW.width - 120, canvasFW.width - 20);
+        }
+
+        this.y = canvasFW.height;
+
+        /* Altura reducida */
+        this.targetY = random(canvasFW.height * 0.55, canvasFW.height * 0.70);
+
+        this.size = 3;
+
+        /* Velocidad reducida */
+        this.speed = random(1.5, 3);
+
+        this.exploded = false;
+        this.particles = [];
+      }
+
+      update() {
+        if (!this.exploded) {
+          this.y -= this.speed;
+          if (this.y <= this.targetY) this.explode();
+        }
+        this.particles.forEach(p => p.update());
+      }
+
+      draw() {
+        if (!this.exploded) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(this.x, this.y, this.size, this.size);
+        }
+        this.particles.forEach(p => p.draw());
+      }
+
+      explode() {
+        this.exploded = true;
+
+        let count = 60;
+        for (let i = 0; i < count; i++) {
+          this.particles.push(new Particle(this.x, this.y));
+        }
+      }
+    }
+
+    class Particle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+
+        this.size = random(3, 5);
+
+        /* Partículas más lentas */
+        this.speed = random(1, 3);
+
+        this.angle = random(0, Math.PI * 2);
+        this.alpha = 1;
+        this.decay = random(0.01, 0.02);
+        this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      }
+
+      update() {
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed;
+        this.alpha -= this.decay;
+      }
+
+      draw() {
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function animateFW() {
+      ctx.clearRect(0, 0, canvasFW.width, canvasFW.height);
+
+      if (document.getElementById("screen5").classList.contains("active")) {
+
+        if (Math.random() < 0.02) fireworks.push(new Firework());
+
+        fireworks.forEach((fw, i) => {
+          fw.update();
+          fw.draw();
+          if (fw.exploded && fw.particles.every(p => p.alpha <= 0)) {
+            fireworks.splice(i, 1);
+          }
+        });
+      }
+
+      requestAnimationFrame(animateFW);
+    }
+
+    animateFW();
+  </script>
+
+</body>
+</html>
